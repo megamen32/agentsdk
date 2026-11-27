@@ -45,6 +45,10 @@ type Model struct {
 // slots they consume. Call it during app definition, before Serve.
 // Duplicate slot/route declarations are rejected by the SDK.
 func Register(a *agentsdk.Agent, models ...Model) error {
+	return register(a, "", models)
+}
+
+func register(a *agentsdk.Agent, service string, models []Model) error {
 	if a == nil {
 		return errors.New("agent is required")
 	}
@@ -77,6 +81,9 @@ func Register(a *agentsdk.Agent, models ...Model) error {
 				handler(w, req)
 				return nil
 			}})
+	}
+	if service != "" {
+		registerService(a, service, h)
 	}
 	return nil
 }

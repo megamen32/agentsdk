@@ -84,3 +84,16 @@ translation with deterministic fake model events. They do not establish
 live host admission, streaming proxy behavior, provider entitlements,
 or permanent credential issuance. Verify those on an authenticated real
 Airlock app before declaring an external BYOK integration operational.
+
+## Existing non-Go services
+`RegisterWithService(a, "model_api", ...models)` additionally registers a native
+bearer-verified webhook. Airlock issues its own per-webhook secret and owns
+authorization, cold start and app execution. This credential grants only the
+registered model transport, not a user session or the private runtime API.
+`service_client.py` is a bounded loopback HTTP client for an existing Python
+application. Supply the authorized webhook URL, its freshly issued token in
+a protected file, and a separate loopback token. No provider key or user JWT
+is required. The service mode uses 3 MiB request / 4 MiB response bounds,
+buffers SSE until successful completion, and does not provide permanent
+general-purpose platform API keys. Remove the webhook to withdraw the
+service endpoint. It is application-owned, not a per-user delegated run.
